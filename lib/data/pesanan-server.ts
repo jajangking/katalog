@@ -8,6 +8,7 @@ import {
   KOLEKSI_PESANAN,
   KOLEKSI_PRODUK,
 } from "@/lib/firebase-admin";
+import { segarkanKatalog } from "@/lib/katalog-cache";
 import type {
   BarisPesanan,
   MetodePembayaran,
@@ -240,7 +241,7 @@ export async function buatPesananServer(
   const kode = buatKodePesanan();
   const orderRef = db().collection(KOLEKSI_PESANAN).doc(kode);
 
-  return db().runTransaction(async (tx) => {
+  const pesanan = await db().runTransaction(async (tx) => {
     const refs = nilai.barang.map((item) =>
       db().collection(KOLEKSI_PRODUK).doc(item.id),
     );
@@ -343,6 +344,9 @@ export async function buatPesananServer(
 
     return pesanan;
   });
+
+  if (pesanan.stokDikunci) segarkanKatalog();
+  return pesanan;
 }
 
 /** Jumlah unit yang sudah terjual (pesanan berstatus selesai), per id barang. */
@@ -444,6 +448,7 @@ export async function ubahStatusPesanan(
   const statusBaru = statusBaruInput;
 
   const orderRef = db().collection(KOLEKSI_PESANAN).doc(kode);
+  let perluSegarkan = false;
 
   await db().runTransaction(async (tx) => {
     const dok = await tx.get(orderRef);
@@ -487,8 +492,18 @@ export async function ubahStatusPesanan(
       perubahan.dibatalkanOleh = "admin";
     }
 
+    if (
+      statusBaru === "selesai" ||
+      (statusBaru === "dibatalkan" &&
+        stokDikembalikan !== pesanan.stokDikembalikan)
+    ) {
+      perluSegarkan = true;
+    }
+
     tx.update(orderRef, perubahan);
   });
+
+  if (perluSegarkan) segarkanKatalog();
 }
 
 export async function batalkanPesananPelanggan(
@@ -510,6 +525,7 @@ export async function batalkanPesananPelanggan(
   }
 
   const orderRef = db().collection(KOLEKSI_PESANAN).doc(kode);
+  let perluSegarkan = false;
 
   await db().runTransaction(async (tx) => {
     const dok = await tx.get(orderRef);
@@ -541,6 +557,7 @@ export async function batalkanPesananPelanggan(
     if (pesanan.stokDikunci && !pesanan.stokDikembalikan) {
       await kembalikanStok(tx, pesanan, waktu);
       stokDikembalikan = true;
+      perluSegarkan = true;
     }
 
     tx.update(orderRef, {
@@ -551,4 +568,6 @@ export async function batalkanPesananPelanggan(
       diperbaruiPada: waktu,
     });
   });
+
+  if (perluSegarkan) segarkanKatalog();
 }

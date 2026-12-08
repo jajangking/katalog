@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { connection } from "next/server";
 import { KatalogEksplorasi } from "@/components/katalog-eksplorasi";
 import { PanelGalat } from "@/components/panel-galat";
 import { StatistikPengunjung } from "@/components/statistik-pengunjung";
-import { ambilProdukServer } from "@/lib/data/produk-server";
+import { ambilProdukKatalog } from "@/lib/data/produk-server";
 
 export const metadata: Metadata = {
   title: "Katalog barang",
@@ -31,9 +30,7 @@ function KatalogMemuat() {
 }
 
 async function KatalogIsi() {
-  await connection();
-
-  const hasil = await ambilProdukServer().catch((error) => {
+  const hasil = await ambilProdukKatalog().catch((error) => {
     console.error("Gagal memuat katalog:", error);
     return null;
   });

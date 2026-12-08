@@ -1,8 +1,10 @@
 import "server-only";
 
 import { randomBytes } from "node:crypto";
+import { cacheLife, cacheTag } from "next/cache";
 import { db, firebaseSiap, KOLEKSI_PRODUK } from "@/lib/firebase-admin";
 import { hitungTerjualPerProduk } from "@/lib/data/pesanan-server";
+import { segarkanKatalog, TAG_KATALOG } from "@/lib/katalog-cache";
 import { daftarProduk, type Produk, type Spesifikasi } from "@/lib/produk";
 import { validasiProduk, type NilaiProduk } from "@/lib/validasi-produk";
 
@@ -62,7 +64,7 @@ function keProduk(id: string, data: Record<string, unknown>): Produk {
   };
 }
 
-export async function ambilProdukServer(): Promise<HasilProduk> {
+async function bacaProduk(): Promise<HasilProduk> {
   if (!firebaseSiap()) {
     return { produk: daftarProduk, contoh: true };
   }
@@ -78,6 +80,24 @@ export async function ambilProdukServer(): Promise<HasilProduk> {
     })),
     contoh: false,
   };
+}
+
+async function bacaProdukKatalog(): Promise<HasilProduk> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(TAG_KATALOG);
+  return bacaProduk();
+}
+
+/** Data katalog publik. Hanya data Firestore yang disimpan di cache. */
+export async function ambilProdukKatalog(): Promise<HasilProduk> {
+  if (!firebaseSiap()) return bacaProduk();
+  return bacaProdukKatalog();
+}
+
+/** Data barang terbaru untuk keranjang dan checkout; tidak memakai cache katalog. */
+export async function ambilProdukServer(): Promise<HasilProduk> {
+  return bacaProduk();
 }
 
 export async function ambilProdukByIdServer(
@@ -161,6 +181,7 @@ export async function buatProdukServer(nilai: NilaiProduk): Promise<Produk> {
     .doc(id)
     .create({ ...nilai, dibuatPada: waktu, diperbaruiPada: waktu });
 
+  segarkanKatalog();
   return { id, ...nilai };
 }
 
@@ -183,6 +204,7 @@ export async function ubahProdukServer(
     diperbaruiPada: new Date().toISOString(),
   });
 
+  segarkanKatalog();
   return { id, ...nilai };
 }
 
@@ -201,6 +223,7 @@ export async function ubahStokServer(
   }
 
   await ref.update({ stok, diperbaruiPada: new Date().toISOString() });
+  segarkanKatalog();
 }
 
 export async function hapusProdukServer(id: string): Promise<void> {
@@ -210,6 +233,7 @@ export async function hapusProdukServer(id: string): Promise<void> {
     throw new GalatProduk("Barang tidak ditemukan.", 404);
   }
   await ref.delete();
+  segarkanKatalog();
 }
 
 export async function isiContohServer(): Promise<number> {
@@ -233,6 +257,7 @@ export async function isiContohServer(): Promise<number> {
     });
   }
   await batch.commit();
+  segarkanKatalog();
   return daftarProduk.length;
 }
 
