@@ -126,6 +126,12 @@ export function KatalogEksplorasi({ produk }: { produk: Produk[] }) {
     setCatatan("");
   }
 
+  function tutupDetail() {
+    const dialog = dialogRef.current;
+    if (dialog?.open) dialog.close();
+    setDetail(null);
+  }
+
   function masukkanKeranjang(item: Produk) {
     const sekarang = keranjangSnapshot(sesi);
     const jumlahSekarang = sekarang[item.id] ?? 0;
@@ -395,7 +401,7 @@ export function KatalogEksplorasi({ produk }: { produk: Produk[] }) {
             event.clientX > kotak.right ||
             event.clientY < kotak.top ||
             event.clientY > kotak.bottom;
-          if (diLuar) setDetail(null);
+          if (diLuar) tutupDetail();
         }}
         aria-labelledby="detail-nama"
         className="m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-3xl overflow-y-auto rounded-sm border border-garis bg-permukaan p-0 text-tinta backdrop:bg-tinta/50"
@@ -404,7 +410,7 @@ export function KatalogEksplorasi({ produk }: { produk: Produk[] }) {
           <div className="relative">
             <button
               type="button"
-              onClick={() => setDetail(null)}
+              onClick={tutupDetail}
               aria-label="Tutup detail"
               className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-sm border border-garis bg-permukaan text-xl leading-none text-tinta hover:border-aksen"
             >
@@ -514,6 +520,7 @@ export function KatalogEksplorasi({ produk }: { produk: Produk[] }) {
                   ) : (
                     <Link
                       href={`/order/${detail.id}`}
+                      onClick={tutupDetail}
                       className="flex h-11 items-center justify-center rounded-sm bg-aksen px-3 text-sm text-white"
                     >
                       Beli langsung
