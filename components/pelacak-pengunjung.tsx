@@ -30,7 +30,11 @@ export function PelacakPengunjung() {
 
     function kirimBilaTerlihat() {
       if (dibatalkan || document.visibilityState !== "visible") return;
-      if (window.location.pathname.startsWith("/admin")) return;
+
+      const path = window.location.pathname;
+      // Halaman katalog punya pelacak sendiri yang sekaligus menampilkan angka.
+      if (path === "/" || path.startsWith("/admin")) return;
+
       void kirim();
     }
 

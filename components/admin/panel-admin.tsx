@@ -11,7 +11,7 @@ import {
 } from "react";
 import type { FormEvent } from "react";
 import { FormProduk } from "@/components/admin/form-produk";
-import { StatistikPengunjung } from "@/components/admin/statistik-pengunjung";
+import { StatistikPengunjung } from "@/components/statistik-pengunjung";
 import { PratinjauFoto } from "@/components/pratinjau-foto";
 import type { Produk } from "@/lib/produk";
 import { formatRupiah } from "@/lib/produk";

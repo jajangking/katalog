@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { adminSah } from "@/lib/admin-guard";
 import { pakaiHttps } from "@/lib/admin-auth";
 import { db, firebaseSiap, KOLEKSI_STATISTIK } from "@/lib/firebase-admin";
 
@@ -46,10 +45,10 @@ function ringkasan(isi: IsiStatistik, sekarang: number) {
   };
 }
 
-/** Statistik hanya untuk panel admin. */
-export async function GET(request: Request) {
-  const salah = await adminSah(request);
-  if (salah) return salah;
+/** Statistik publik untuk halaman katalog dan panel admin. */
+export async function GET() {
+  // cookies() membuat route ini dinamis, bukan hasil cache saat build.
+  await cookies();
 
   if (!firebaseSiap()) {
     return NextResponse.json({ total: 0, aktif: 0 });

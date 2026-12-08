@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { KatalogEksplorasi } from "@/components/katalog-eksplorasi";
 import { PanelGalat } from "@/components/panel-galat";
+import { StatistikPengunjung } from "@/components/statistik-pengunjung";
 import { ambilProdukServer } from "@/lib/data/produk-server";
 
 export const metadata: Metadata = {
@@ -75,6 +76,7 @@ export default function Page() {
           Cari barang berdasarkan nama atau keterangan, lalu saring kategori dan
           rentang harga.
         </p>
+        <StatistikPengunjung tampilan="publik" />
       </div>
 
       <Suspense fallback={<KatalogMemuat />}>
