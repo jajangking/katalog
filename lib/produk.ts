@@ -13,6 +13,8 @@ export type Produk = {
   keterangan: string;
   harga: number;
   stok: number;
+  /** Jumlah unit dari pesanan berstatus selesai. */
+  terjual?: number;
   /** Daftar data URI base64 (data:image/...). Sumber nantinya dari Firestore. */
   foto: string[];
   spesifikasi: Spesifikasi[];

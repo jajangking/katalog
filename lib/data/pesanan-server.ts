@@ -345,6 +345,43 @@ export async function buatPesananServer(
   });
 }
 
+/** Jumlah unit yang sudah terjual (pesanan berstatus selesai), per id barang. */
+export async function hitungTerjualPerProduk(): Promise<
+  Record<string, number>
+> {
+  if (!firebaseSiap()) return {};
+
+  try {
+    const snap = await db()
+      .collection(KOLEKSI_PESANAN)
+      .where("status", "==", "selesai")
+      .get();
+
+    const hasil: Record<string, number> = {};
+    for (const dok of snap.docs) {
+      const data = dok.data() as Record<string, unknown>;
+      const barang = Array.isArray(data.barang) ? data.barang : [];
+      for (const item of barang) {
+        if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+        const baris = item as Record<string, unknown>;
+        if (typeof baris.id !== "string" || baris.id === "") continue;
+        if (
+          typeof baris.jumlah !== "number" ||
+          !Number.isInteger(baris.jumlah) ||
+          baris.jumlah <= 0
+        ) {
+          continue;
+        }
+        hasil[baris.id] = (hasil[baris.id] ?? 0) + baris.jumlah;
+      }
+    }
+    return hasil;
+  } catch (error) {
+    console.error("Gagal menghitung jumlah terjual:", error);
+    return {};
+  }
+}
+
 export async function ambilPesananByTelepon(
   teleponInput: string,
 ): Promise<PesananServer[]> {

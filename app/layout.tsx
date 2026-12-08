@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
+import { PelacakPengunjung } from "@/components/pelacak-pengunjung";
 import { NOMOR_WHATSAPP, NOMOR_WHATSAPP_TAMPIL } from "@/lib/toko";
 import "./globals.css";
 
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
+        <PelacakPengunjung />
         <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-4 sm:px-6 lg:px-8">
           <header className="flex items-baseline justify-between gap-4 border-b border-garis py-4 sm:py-5">
             <Link

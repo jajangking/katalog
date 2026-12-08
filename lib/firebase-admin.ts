@@ -84,3 +84,4 @@ export function db(): Firestore {
 
 export const KOLEKSI_PRODUK = "katalog_produk";
 export const KOLEKSI_PESANAN = "katalog_pesanan";
+export const KOLEKSI_STATISTIK = "katalog_statistik";

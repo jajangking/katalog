@@ -11,6 +11,7 @@ import {
 } from "react";
 import type { FormEvent } from "react";
 import { FormProduk } from "@/components/admin/form-produk";
+import { StatistikPengunjung } from "@/components/admin/statistik-pengunjung";
 import { PratinjauFoto } from "@/components/pratinjau-foto";
 import type { Produk } from "@/lib/produk";
 import { formatRupiah } from "@/lib/produk";
@@ -382,6 +383,8 @@ export function PanelAdmin() {
         </div>
       </div>
 
+      <StatistikPengunjung />
+
       <div className="mt-4 flex flex-wrap items-center gap-2 border-b border-garis pb-3">
         <button
           type="button"
@@ -653,9 +656,14 @@ export function PanelAdmin() {
       ) : (
         <section className="mt-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-tinta">
-              {produk.length} barang di database.
-            </p>
+            <div>
+              <p className="text-sm text-tinta">
+                {produk.length} barang di database.
+              </p>
+              <p className="mt-1 text-xs text-tinta-lembut">
+                Terjual dihitung dari pesanan berstatus Selesai.
+              </p>
+            </div>
             <button
               type="button"
               onClick={() => setForm({ mode: "baru" })}
@@ -752,6 +760,11 @@ export function PanelAdmin() {
                           ? "Stok habis"
                           : `Stok ${item.stok}`}
                       </p>
+                      {(item.terjual ?? 0) > 0 ? (
+                        <p className="mt-1 text-xs tabular-nums text-tinta-lembut">
+                          Terjual {item.terjual}
+                        </p>
+                      ) : null}
                     </div>
                   </div>
 

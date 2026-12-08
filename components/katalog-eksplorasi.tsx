@@ -401,6 +401,11 @@ export function KatalogEksplorasi({ produk }: { produk: Produk[] }) {
                       {item.stok === 0 ? "Stok habis" : `Stok ${item.stok}`}
                     </span>
                   </div>
+                  {(item.terjual ?? 0) > 0 ? (
+                    <p className="mt-1 text-xs tabular-nums text-tinta-lembut">
+                      Terjual {item.terjual}
+                    </p>
+                  ) : null}
                   <div className="mt-auto flex items-center justify-between border-t border-garis pt-2 text-sm text-tinta">
                     <span>Lihat detail</span>
                     <span aria-hidden className="text-tinta-lembut">
@@ -509,6 +514,11 @@ export function KatalogEksplorasi({ produk }: { produk: Produk[] }) {
                 >
                   {detail.stok === 0 ? "Stok habis" : `Stok ${detail.stok}`}
                 </p>
+                {(detail.terjual ?? 0) > 0 ? (
+                  <p className="mt-1 text-xs tabular-nums text-tinta-lembut">
+                    Terjual {detail.terjual}
+                  </p>
+                ) : null}
                 <p className="mt-3 text-sm leading-relaxed text-tinta-lembut">
                   {detail.keterangan}
                 </p>

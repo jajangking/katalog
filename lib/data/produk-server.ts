@@ -2,6 +2,7 @@ import "server-only";
 
 import { randomBytes } from "node:crypto";
 import { db, firebaseSiap, KOLEKSI_PRODUK } from "@/lib/firebase-admin";
+import { hitungTerjualPerProduk } from "@/lib/data/pesanan-server";
 import { daftarProduk, type Produk, type Spesifikasi } from "@/lib/produk";
 import { validasiProduk, type NilaiProduk } from "@/lib/validasi-produk";
 
@@ -66,11 +67,15 @@ export async function ambilProdukServer(): Promise<HasilProduk> {
     return { produk: daftarProduk, contoh: true };
   }
 
-  const snap = await db().collection(KOLEKSI_PRODUK).orderBy("nama").get();
+  const [snap, terjual] = await Promise.all([
+    db().collection(KOLEKSI_PRODUK).orderBy("nama").get(),
+    hitungTerjualPerProduk(),
+  ]);
   return {
-    produk: snap.docs.map((dok) =>
-      keProduk(dok.id, dok.data() as Record<string, unknown>),
-    ),
+    produk: snap.docs.map((dok) => ({
+      ...keProduk(dok.id, dok.data() as Record<string, unknown>),
+      terjual: terjual[dok.id] ?? 0,
+    })),
     contoh: false,
   };
 }
@@ -97,10 +102,14 @@ export async function ambilProdukByIdServer(
 }
 
 export async function ambilProdukAdmin(): Promise<Produk[]> {
-  const snap = await db().collection(KOLEKSI_PRODUK).orderBy("nama").get();
-  return snap.docs.map((dok) =>
-    keProduk(dok.id, dok.data() as Record<string, unknown>),
-  );
+  const [snap, terjual] = await Promise.all([
+    db().collection(KOLEKSI_PRODUK).orderBy("nama").get(),
+    hitungTerjualPerProduk(),
+  ]);
+  return snap.docs.map((dok) => ({
+    ...keProduk(dok.id, dok.data() as Record<string, unknown>),
+    terjual: terjual[dok.id] ?? 0,
+  }));
 }
 
 /** Daftar admin hanya membawa foto pertama agar tidak mengunduh semua base64. */
