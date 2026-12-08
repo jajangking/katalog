@@ -7,11 +7,11 @@ import {
   useEffect,
   useId,
   useMemo,
-  useRef,
   useState,
 } from "react";
 import type { FormEvent } from "react";
 import { FormProduk } from "@/components/admin/form-produk";
+import { PratinjauFoto } from "@/components/pratinjau-foto";
 import type { Produk } from "@/lib/produk";
 import { formatRupiah } from "@/lib/produk";
 import type { PesananServer, StatusPesanan } from "@/lib/pesanan";
@@ -31,7 +31,7 @@ type FormAktif =
   | { mode: "ubah"; produk: Produk }
   | null;
 
-type PratinjauFoto = {
+type FotoPratinjau = {
   nama: string;
   foto: string[];
   indeks: number;
@@ -108,8 +108,7 @@ export function PanelAdmin() {
   const [form, setForm] = useState<FormAktif>(null);
   const [filterStatus, setFilterStatus] = useState<FilterStatus>("semua");
   const [cari, setCari] = useState("");
-  const [pratinjau, setPratinjau] = useState<PratinjauFoto>(null);
-  const dialogFotoRef = useRef<HTMLDialogElement>(null);
+  const [pratinjau, setPratinjau] = useState<FotoPratinjau>(null);
 
   const tanganiGalat = useCallback(
     (error: unknown) => {
@@ -171,30 +170,6 @@ export function PanelAdmin() {
       aktif = false;
     };
   }, [ambilData, terapkanData, tanganiGalat]);
-
-  useEffect(() => {
-    const dialog = dialogFotoRef.current;
-    if (!dialog) return;
-
-    if (pratinjau && !dialog.open) {
-      dialog.showModal();
-    } else if (!pratinjau && dialog.open) {
-      dialog.close();
-    }
-  }, [pratinjau]);
-
-  const pratinjauTerbuka = pratinjau !== null;
-
-  useEffect(() => {
-    if (!pratinjauTerbuka) return;
-
-    const sebelumnya = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = sebelumnya;
-    };
-  }, [pratinjauTerbuka]);
 
   const hitung = useMemo(() => {
     const hasil: Record<StatusPesanan, number> = {
@@ -373,20 +348,7 @@ export function PanelAdmin() {
   }
 
   function tutupPratinjau() {
-    const dialog = dialogFotoRef.current;
-    if (dialog?.open) dialog.close();
     setPratinjau(null);
-  }
-
-  function geserFoto(arah: 1 | -1) {
-    setPratinjau((lama) => {
-      if (!lama || lama.foto.length < 2) return lama;
-      return {
-        ...lama,
-        indeks:
-          (lama.indeks + arah + lama.foto.length) % lama.foto.length,
-      };
-    });
   }
 
   return (
@@ -852,101 +814,16 @@ export function PanelAdmin() {
         </section>
       )}
 
-      <dialog
-        ref={dialogFotoRef}
-        onClose={() => setPratinjau(null)}
-        onClick={(event) => {
-          if (event.target !== event.currentTarget) return;
-
-          const kotak = event.currentTarget.getBoundingClientRect();
-          const diLuar =
-            event.clientX < kotak.left ||
-            event.clientX > kotak.right ||
-            event.clientY < kotak.top ||
-            event.clientY > kotak.bottom;
-          if (diLuar) tutupPratinjau();
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "ArrowLeft") {
-            event.preventDefault();
-            geserFoto(-1);
-          } else if (event.key === "ArrowRight") {
-            event.preventDefault();
-            geserFoto(1);
-          }
-        }}
-        aria-labelledby="pratinjau-foto-nama"
-        className="m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-5xl overflow-y-auto rounded-sm border border-garis bg-permukaan p-0 text-tinta backdrop:bg-tinta/70"
-      >
-        {pratinjau ? (
-          <div className="relative">
-            <div className="flex items-start justify-between gap-3 border-b border-garis px-4 py-3 pr-16">
-              <div className="min-w-0">
-                <p className="text-[11px] uppercase tracking-widest text-aksen">
-                  Pratinjau foto
-                </p>
-                <h2
-                  id="pratinjau-foto-nama"
-                  className="mt-0.5 break-words text-sm font-semibold text-tinta sm:text-base"
-                >
-                  {pratinjau.nama}
-                </h2>
-              </div>
-              <span className="flex-none pt-1 text-xs tabular-nums text-tinta-lembut">
-                {pratinjau.indeks + 1} / {pratinjau.foto.length}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={tutupPratinjau}
-              aria-label="Tutup pratinjau foto"
-              className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-sm border border-garis bg-permukaan text-xl leading-none text-tinta hover:border-aksen"
-            >
-              ×
-            </button>
-
-            <div className="flex items-center justify-center bg-tinta/5 p-3 sm:p-4">
-              {/* eslint-disable-next-line @next/next/no-img-element -- foto tersimpan sebagai data URI base64 */}
-              <img
-                src={pratinjau.foto[pratinjau.indeks]}
-                alt={`Foto ${pratinjau.indeks + 1} ${pratinjau.nama}`}
-                className="max-h-[68dvh] w-auto max-w-full rounded-sm object-contain"
-              />
-            </div>
-
-            {pratinjau.foto.length > 1 ? (
-              <div className="flex flex-wrap items-center justify-center gap-2 border-t border-garis p-3">
-                {pratinjau.foto.map((src, index) => (
-                  <button
-                    key={index}
-                    type="button"
-                    onClick={() =>
-                      setPratinjau((lama) =>
-                        lama ? { ...lama, indeks: index } : lama,
-                      )
-                    }
-                    aria-pressed={index === pratinjau.indeks}
-                    aria-label={`Lihat foto ${index + 1}`}
-                    className={`h-16 w-20 overflow-hidden rounded-sm border ${
-                      index === pratinjau.indeks
-                        ? "border-aksen"
-                        : "border-garis hover:border-garis-kuat"
-                    }`}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element -- foto tersimpan sebagai data URI base64 */}
-                    <img
-                      src={src}
-                      alt=""
-                      className="h-full w-full object-cover"
-                    />
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-      </dialog>
+      <PratinjauFoto
+        terbuka={pratinjau !== null}
+        nama={pratinjau?.nama ?? ""}
+        foto={pratinjau?.foto ?? []}
+        indeks={pratinjau?.indeks ?? 0}
+        onIndeks={(indeks) =>
+          setPratinjau((lama) => (lama ? { ...lama, indeks } : lama))
+        }
+        onTutup={tutupPratinjau}
+      />
     </div>
   );
 }

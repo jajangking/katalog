@@ -8,6 +8,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { PratinjauFoto } from "@/components/pratinjau-foto";
 import {
   KERANJANG_KOSONG,
   bacaSesi,
@@ -47,6 +48,11 @@ export function KatalogEksplorasi({ produk }: { produk: Produk[] }) {
   const [catatan, setCatatan] = useState("");
   const [detail, setDetail] = useState<Produk | null>(null);
   const [fotoAktif, setFotoAktif] = useState(0);
+  const [pratinjau, setPratinjau] = useState<{
+    nama: string;
+    foto: string[];
+    indeks: number;
+  } | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const sesi = useSyncExternalStore(langgananPenyimpanan, bacaSesi, () => null);
@@ -78,17 +84,25 @@ export function KatalogEksplorasi({ produk }: { produk: Produk[] }) {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    if (detail) {
+    if (detail && !pratinjau) {
       if (!dialog.open) dialog.showModal();
-      document.body.style.overflow = "hidden";
     } else if (dialog.open) {
       dialog.close();
     }
+  }, [detail, pratinjau]);
+
+  const detailTerbuka = detail !== null;
+
+  useEffect(() => {
+    if (!detailTerbuka) return;
+
+    const sebelumnya = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = sebelumnya;
     };
-  }, [detail]);
+  }, [detailTerbuka]);
 
   const filterAktif =
     kataKunci.trim() !== "" ||
@@ -124,12 +138,21 @@ export function KatalogEksplorasi({ produk }: { produk: Produk[] }) {
     setDetail(item);
     setFotoAktif(0);
     setCatatan("");
+    setPratinjau(null);
   }
 
   function tutupDetail() {
     const dialog = dialogRef.current;
     if (dialog?.open) dialog.close();
     setDetail(null);
+  }
+
+  function bukaPratinjau(item: Produk, indeks: number) {
+    setPratinjau({ nama: item.nama, foto: item.foto, indeks });
+  }
+
+  function tutupPratinjau() {
+    setPratinjau(null);
   }
 
   function masukkanKeranjang(item: Produk) {
@@ -393,8 +416,12 @@ export function KatalogEksplorasi({ produk }: { produk: Produk[] }) {
 
       <dialog
         ref={dialogRef}
-        onClose={() => setDetail(null)}
+        onClose={() => {
+          if (!pratinjau) setDetail(null);
+        }}
         onClick={(event) => {
+          if (event.target !== event.currentTarget) return;
+
           const kotak = event.currentTarget.getBoundingClientRect();
           const diLuar =
             event.clientX < kotak.left ||
@@ -419,12 +446,22 @@ export function KatalogEksplorasi({ produk }: { produk: Produk[] }) {
 
             <div className="grid gap-5 p-4 sm:p-6 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
               <div>
-                {/* eslint-disable-next-line @next/next/no-img-element -- gambar tersimpan sebagai data URI base64 */}
-                <img
-                  src={detail.foto[fotoAktif]}
-                  alt={`Foto ${detail.nama} ${fotoAktif + 1}`}
-                  className="aspect-[4/3] w-full rounded-sm border border-garis object-cover"
-                />
+                <button
+                  type="button"
+                  onClick={() => bukaPratinjau(detail, fotoAktif)}
+                  aria-label={`Perbesar foto ${detail.nama}`}
+                  className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-sm border border-garis bg-tinta/5"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element -- gambar tersimpan sebagai data URI base64 */}
+                  <img
+                    src={detail.foto[fotoAktif]}
+                    alt={`Foto ${detail.nama} ${fotoAktif + 1}`}
+                    className="max-h-full w-auto max-w-full object-contain"
+                  />
+                  <span className="absolute inset-x-0 bottom-0 bg-tinta/70 px-2 py-1 text-center text-xs text-white">
+                    Perbesar foto
+                  </span>
+                </button>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {detail.foto.map((src, index) => (
                     <button
@@ -538,6 +575,17 @@ export function KatalogEksplorasi({ produk }: { produk: Produk[] }) {
           </div>
         ) : null}
       </dialog>
+
+      <PratinjauFoto
+        terbuka={pratinjau !== null}
+        nama={pratinjau?.nama ?? ""}
+        foto={pratinjau?.foto ?? []}
+        indeks={pratinjau?.indeks ?? 0}
+        onIndeks={(indeks) =>
+          setPratinjau((lama) => (lama ? { ...lama, indeks } : lama))
+        }
+        onTutup={tutupPratinjau}
+      />
     </div>
   );
 }
