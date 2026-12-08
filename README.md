@@ -14,6 +14,7 @@ Data disimpan di Firestore:
 
 - `katalog_produk`
 - `katalog_pesanan`
+- `katalog_statistik` (pengunjung dan jumlah yang aktif)
 
 ## Deploy ke Vercel
 
@@ -32,5 +33,7 @@ Data disimpan di Firestore:
 
 - Riwayat pesanan hanya memakai nomor HP tanpa verifikasi.
 - Foto barang disimpan sebagai base64 di Firestore. Jaga ukuran foto karena katalog mengirimkannya ke browser.
+- Jumlah terjual dihitung dari pesanan berstatus `selesai`, bukan dari pesanan yang masih diproses.
+- Statistik pengunjung memakai cookie acak tanpa data pribadi. Angka aktif berarti ada denyut dalam 2 menit terakhir.
 - Firestore memakai database default yang juga dipakai aplikasi lain. Jangan mengubah rules global tanpa koordinasi.
 - Jangan commit `secrets/` atau `.env.local`.
