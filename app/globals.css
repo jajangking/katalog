@@ -1,26 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --kertas: #f4f2ec;
+  --permukaan: #fffdf9;
+  --tinta: #171b18;
+  --tinta-lembut: #5a605a;
+  --garis: #d7d3c8;
+  --garis-kuat: #b6b1a3;
+  --aksen: #1c5b4a;
+  --aksen-lembut: #e2ece6;
+  --peringatan: #8a3a1e;
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-kertas: var(--kertas);
+  --color-permukaan: var(--permukaan);
+  --color-tinta: var(--tinta);
+  --color-tinta-lembut: var(--tinta-lembut);
+  --color-garis: var(--garis);
+  --color-garis-kuat: var(--garis-kuat);
+  --color-aksen: var(--aksen);
+  --color-aksen-lembut: var(--aksen-lembut);
+  --color-peringatan: var(--peringatan);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--kertas);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--kertas);
+  color: var(--tinta);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--aksen);
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--aksen);
+  outline-offset: 2px;
 }
