@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Katalog ELECTRICITY - ART
 
-## Getting Started
+Katalog barang dengan pencarian dan filter, keranjang, checkout QRIS/COD/tanya dulu, dan panel admin untuk stok serta pesanan.
 
-First, run the development server:
+## Menjalankan lokal
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. `npm install`
+2. Salin `.env.example` menjadi `.env.local`.
+3. Simpan service account Firebase di `secrets/firebase-service-account.json` dan isi `FIREBASE_SERVICE_ACCOUNT_PATH`.
+4. Isi `ADMIN_PASSWORD` dengan password kuat. Password contoh `ganti-password-ini` ditolak.
+5. Jalankan `npm run dev`, buka `http://localhost:3000`. Panel admin ada di `/admin/masuk`.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Data disimpan di Firestore:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `katalog_produk`
+- `katalog_pesanan`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy ke Vercel
 
-## Learn More
+1. Rotasi service account key yang pernah terekspos, lalu unduh JSON baru.
+2. Di Vercel, buka Project Settings -> Environment Variables. Tambahkan:
+   - `FIREBASE_SERVICE_ACCOUNT_JSON`: isi base64 dari file JSON.
+     ```bash
+     base64 secrets/firebase-service-account.json | tr -d '\n'
+     ```
+   - `ADMIN_PASSWORD`: password admin untuk produksi.
+3. Jangan isi `FIREBASE_SERVICE_ACCOUNT_PATH` di Vercel. File `secrets/` tidak ikut ter-deploy.
+4. Deploy. Matikan Deployment Protection untuk domain publik agar katalog dan halaman QRIS bisa dibuka pembeli.
+5. Buka `/admin/masuk` dan login.
 
-To learn more about Next.js, take a look at the following resources:
+## Catatan
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Riwayat pesanan hanya memakai nomor HP tanpa verifikasi.
+- Foto barang disimpan sebagai base64 di Firestore. Jaga ukuran foto karena katalog mengirimkannya ke browser.
+- Firestore memakai database default yang juga dipakai aplikasi lain. Jangan mengubah rules global tanpa koordinasi.
+- Jangan commit `secrets/` atau `.env.local`.

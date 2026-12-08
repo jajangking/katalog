@@ -9,7 +9,7 @@ export function databaseSiap() {
   return NextResponse.json(
     {
       pesan:
-        "Database belum dikonfigurasi. Isi FIREBASE_SERVICE_ACCOUNT_PATH di .env.local lalu mulai ulang server.",
+        "Database belum dikonfigurasi. Isi environment Firebase (JSON atau path service account), lalu mulai ulang server.",
     },
     { status: 503 },
   );

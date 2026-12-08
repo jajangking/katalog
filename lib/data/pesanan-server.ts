@@ -374,7 +374,7 @@ export async function ambilPesananByTelepon(
 export async function ambilSemuaPesanan(): Promise<PesananServer[]> {
   if (!firebaseSiap()) {
     throw new GalatPesanan(
-      "Database belum dikonfigurasi. Isi .env.local lalu mulai ulang server.",
+      "Database belum dikonfigurasi. Isi environment Firebase lalu mulai ulang server.",
       503,
     );
   }
@@ -396,7 +396,7 @@ export async function ubahStatusPesanan(
 ): Promise<void> {
   if (!firebaseSiap()) {
     throw new GalatPesanan(
-      "Database belum dikonfigurasi. Isi .env.local lalu mulai ulang server.",
+      "Database belum dikonfigurasi. Isi environment Firebase lalu mulai ulang server.",
       503,
     );
   }
